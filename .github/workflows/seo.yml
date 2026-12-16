@@ -1,0 +1,25 @@
+# Sempre que o site muda (pelo Pages CMS ou à mão), regera as páginas de case,
+# a versão em espanhol, o sitemap e a ficha para o Google.
+name: Atualizar SEO
+on:
+  push:
+    branches: [main]
+    paths: [content.json, index.html, tools/gerar_seo.py]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/gerar_seo.py
+      - name: Publicar mudanças
+        run: |
+          git config user.name "labamba-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "SEO: páginas atualizadas automaticamente" && git push)
